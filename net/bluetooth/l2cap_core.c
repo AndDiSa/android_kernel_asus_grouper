@@ -2124,13 +2124,19 @@ done:
 			break;
 
 		case L2CAP_MODE_ERTM:
-			chan->remote_tx_win = rfc.txwin_size;
-			chan->remote_max_tx = rfc.max_transmit;
-
 			if (le16_to_cpu(rfc.max_pdu_size) > chan->conn->mtu - 10)
 				rfc.max_pdu_size = cpu_to_le16(chan->conn->mtu - 10);
 
-			chan->remote_mps = le16_to_cpu(rfc.max_pdu_size);
+			if (!rfc.txwin_size ||
+			    rfc.txwin_size > L2CAP_DEFAULT_TX_WINDOW) {
+				result = L2CAP_CONF_UNACCEPT;
+				clear_bit(CONF_OUTPUT_DONE, &chan->conf_state);
+				rfc.txwin_size = L2CAP_DEFAULT_TX_WINDOW;
+			} else {
+				chan->remote_tx_win = rfc.txwin_size;
+				chan->remote_max_tx = rfc.max_transmit;
+				chan->remote_mps = le16_to_cpu(rfc.max_pdu_size);
+			}
 
 			rfc.retrans_timeout =
 				le16_to_cpu(L2CAP_DEFAULT_RETRANS_TO);

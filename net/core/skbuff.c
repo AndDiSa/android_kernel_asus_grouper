@@ -1942,7 +1942,7 @@ void skb_copy_and_csum_dev(const struct sk_buff *skb, u8 *to)
 		     (skb->ip_summed == CHECKSUM_PARTIAL &&
 		      csstart + skb->csum_offset + sizeof(__sum16) >
 		      skb->len))) {
-		WARN_ON_ONCE(IS_ENABLED(CONFIG_DEBUG_NET));
+		WARN_ON_ONCE(1);
 		/* Send the frame without the checksum filled in, or send
 		 * zeroes if we can't even copy it.
 		 */
